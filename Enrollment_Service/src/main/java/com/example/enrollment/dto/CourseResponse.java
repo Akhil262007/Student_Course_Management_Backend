@@ -1,16 +1,12 @@
-package com.example.enrollment.dto;
 
-import java.time.LocalDate;
+package com.example.enrollment.dto;
 
 public class CourseResponse {
 
     private Long id;
     private String courseName;
     private String courseCode;
-    private String instructorName;
-    private int capacity;
-    private int availableSeats;
-    private LocalDate enrollmentDeadline;
+    private Long instructorId;
 
     public CourseResponse() {
     }
@@ -39,35 +35,11 @@ public class CourseResponse {
         this.courseCode = courseCode;
     }
 
-    public String getInstructorName() {
-        return instructorName;
+    public Long getInstructorId() {
+        return instructorId;
     }
 
-    public void setInstructorName(String instructorName) {
-        this.instructorName = instructorName;
-    }
-
-    public int getCapacity() {
-        return capacity;
-    }
-
-    public void setCapacity(int capacity) {
-        this.capacity = capacity;
-    }
-
-    public int getAvailableSeats() {
-        return availableSeats;
-    }
-
-    public void setAvailableSeats(int availableSeats) {
-        this.availableSeats = availableSeats;
-    }
-
-    public LocalDate getEnrollmentDeadline() {
-        return enrollmentDeadline;
-    }
-
-    public void setEnrollmentDeadline(LocalDate enrollmentDeadline) {
-        this.enrollmentDeadline = enrollmentDeadline;
+    public void setInstructorId(Long instructorId) {
+        this.instructorId = instructorId;
     }
 }

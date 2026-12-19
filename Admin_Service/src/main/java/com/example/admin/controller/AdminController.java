@@ -45,11 +45,14 @@ public class AdminController {
     }
 
     // Delete student or instructor
-    @DeleteMapping("/users/{id}")
-    public ResponseEntity<Void> deleteUser(
-            @PathVariable Long id) {
+@DeleteMapping("/users/{id}")
+public ResponseEntity<String> deleteUser(
+        @PathVariable Long id,
+        @RequestHeader("Authorization") String authorizationHeader) {
 
-        adminService.deleteUser(id);
-        return ResponseEntity.noContent().build();
-    }
+    adminService.deleteUser(id, authorizationHeader);
+
+    return ResponseEntity.ok("User deleted successfully");
+}
+
 }

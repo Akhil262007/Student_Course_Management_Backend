@@ -1,6 +1,9 @@
 package com.example.auth.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import com.example.auth.dto.AuthResponse;
 import org.springframework.web.bind.annotation.*;
@@ -62,9 +65,25 @@ public class AuthController {
     }
     
  // Delete student or instructor by ID
-    @DeleteMapping("/users/{id}")
-    public void deleteUser(@PathVariable Long id) {
 
-        authService.deleteUser(id);
-    }
+@DeleteMapping("/users/{id}")
+public ResponseEntity<String> deleteUser(
+        @PathVariable Long id,
+        @RequestHeader("Authorization") String authorizationHeader) {
+
+    authService.deleteUser(id, authorizationHeader);
+
+    return ResponseEntity.ok("User deleted successfully");
+}
+
+    
+
+@GetMapping("/instructors/{id}/validate")
+public ResponseEntity<Boolean> validateInstructor(@PathVariable Long id) {
+
+    boolean valid = authService.isInstructor(id);
+
+    return ResponseEntity.ok(valid);
+}
+
 }

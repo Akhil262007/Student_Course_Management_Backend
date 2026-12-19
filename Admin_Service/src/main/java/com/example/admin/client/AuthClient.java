@@ -1,4 +1,5 @@
 package com.example.admin.client;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.util.List;
 
@@ -25,6 +26,11 @@ public interface AuthClient {
             @PathVariable("id") Long id,
             @RequestBody UserResponse user);
 
-    @DeleteMapping("/auth/users/{id}")
-    void deleteUser(@PathVariable("id") Long id);
+
+@DeleteMapping("/auth/users/{id}")
+String deleteUser(
+        @PathVariable("id") Long id,
+        @RequestHeader("Authorization") String authorizationHeader
+);
+
 }

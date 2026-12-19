@@ -1,4 +1,5 @@
 package com.example.auth.service;
+import com.example.auth.client.CourseClient;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import java.time.Instant;
@@ -11,6 +12,9 @@ import org.springframework.stereotype.Service;
 import com.example.auth.entity.User;
 import com.example.auth.repository.UserRepository;
 import com.example.auth.util.JwtUtil;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.auth.dto.AuthResponse;
 
@@ -27,6 +31,9 @@ public class AuthService {
 
     @Autowired
     private JwtUtil jwtUtil;
+    
+    @Autowired
+    private CourseClient courseClient;
 
     // Register User
     public User register(User user) {
@@ -119,21 +126,32 @@ public class AuthService {
     }
     
  // Delete student or instructor by ID
-    public void deleteUser(Long id) {
+    public void deleteUser(Long id, String authorizationHeader) {
 
-        User existingUser = userRepository.findById(id)
+        User user = userRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("User not found with ID: " + id));
 
-        // Only STUDENT and INSTRUCTOR can be deleted
-        if (!existingUser.getRole().equals("STUDENT")
-                && !existingUser.getRole().equals("INSTRUCTOR")) {
-
+        if (!"STUDENT".equalsIgnoreCase(user.getRole())
+                && !"INSTRUCTOR".equalsIgnoreCase(user.getRole())) {
             throw new RuntimeException(
-                    "Admin can only delete students and instructors");
+                    "Only students and instructors can be deleted");
         }
 
-        userRepository.delete(existingUser);
+        if ("INSTRUCTOR".equalsIgnoreCase(user.getRole())) {
+
+            Boolean hasCourses = courseClient.hasAssignedCourses(
+                    id, authorizationHeader);
+
+            if (Boolean.TRUE.equals(hasCourses)) {
+                throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "A course exists for this instructor. First delete it or update it to another instructor ID."
+                );
+            }
+        }
+
+        userRepository.delete(user);
     }
     
  // Create Refresh Token
@@ -183,6 +201,15 @@ public class AuthService {
         return new AuthResponse(
                 newAccessToken,
                 refreshToken.getToken()
-        );
+        );   
     }
+    
+
+public boolean isInstructor(Long instructorId) {
+
+    return userRepository.findById(instructorId)
+            .map(user -> "INSTRUCTOR".equalsIgnoreCase(user.getRole()))
+            .orElse(false);
+}
+
 }
