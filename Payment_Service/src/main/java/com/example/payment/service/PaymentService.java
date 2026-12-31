@@ -1,3 +1,4 @@
+
 package com.example.payment.service;
 
 import java.util.List;
@@ -26,5 +27,9 @@ public class PaymentService {
 
     public List<Payment> getAllPayments() {
         return paymentRepository.findAll();
+    }
+
+    public void deletePayment(Long id) {
+        paymentRepository.deleteById(id);
     }
 }
